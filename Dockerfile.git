@@ -1,0 +1,65 @@
+# Dockerfile que clona código do Git ao invés de copiar local
+# Mais rápido para deploy no RunPod - não precisa fazer push da imagem inteira
+
+FROM nvidia/cuda:11.8.0-cudnn8-runtime-ubuntu22.04
+
+# Definir variáveis de ambiente
+ENV DEBIAN_FRONTEND=noninteractive \
+    PYTHONUNBUFFERED=1 \
+    PYTHON_VERSION=3.10
+
+# Instalar dependências do sistema
+RUN apt-get update && apt-get install -y \
+    python${PYTHON_VERSION} \
+    python${PYTHON_VERSION}-dev \
+    python3-pip \
+    build-essential \
+    portaudio19-dev \
+    ffmpeg \
+    git \
+    wget \
+    curl \
+    && ln -sf /usr/bin/python${PYTHON_VERSION} /usr/bin/python \
+    && ln -sf /usr/bin/python${PYTHON_VERSION} /usr/bin/python3 \
+    && rm -rf /var/lib/apt/lists/*
+
+# Atualizar pip
+RUN python -m pip install --upgrade pip setuptools wheel
+
+# Definir diretório de trabalho
+WORKDIR /app
+
+# Instalar dependências Python primeiro (cache)
+RUN pip install --no-cache-dir \
+    auralis \
+    runpod \
+    huggingface_hub
+
+# Variável de build para o repositório git
+ARG GIT_REPO=https://github.com/seu-usuario/auralis-runpod.git
+ARG GIT_BRANCH=main
+
+# Clonar repositório (ou usar código local se montado)
+RUN if [ -n "$GIT_REPO" ]; then \
+        git clone --depth 1 --branch ${GIT_BRANCH} ${GIT_REPO} /app/code && \
+        cp -r /app/code/* /app/ && \
+        rm -rf /app/code; \
+    fi
+
+# Se não clonou do git, copiar arquivos locais
+COPY . /app/ 2>/dev/null || true
+
+# Tornar scripts executáveis
+RUN chmod +x /app/*.sh 2>/dev/null || true
+
+# Criar diretório para modelos
+RUN mkdir -p /workspace/models /workspace/huggingface
+
+# Expor porta para a API
+EXPOSE 8000
+
+# Definir entrypoint
+ENTRYPOINT ["/bin/bash", "-c", "cd /app && ./entrypoint.sh"]
+
+# Comando padrão
+CMD ["python", "-u", "handler.py"]

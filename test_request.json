@@ -1,0 +1,13 @@
+{
+  "input": {
+    "text": "Olá! Este é um teste do Auralis TTS. A tecnologia de conversão de texto em fala está cada vez mais avançada, permitindo criar vozes naturais e expressivas.",
+    "language": "pt",
+    "temperature": 0.75,
+    "top_p": 0.85,
+    "top_k": 50,
+    "repetition_penalty": 5.0,
+    "enhance_speech": true,
+    "stream": false,
+    "output_format": "wav"
+  }
+}

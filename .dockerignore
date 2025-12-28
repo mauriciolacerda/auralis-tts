@@ -1,0 +1,42 @@
+# Cache e modelos
+models/
+*.pth
+*.safetensors
+*.bin
+.cache/
+__pycache__/
+*.pyc
+*.egg-info/
+
+# Git
+.git/
+.gitignore
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temporários
+tmp/
+temp/
+*.tmp
+*.log
+logs/
+
+# Build
+dist/
+build/
+
+# Docker
+Dockerfile.git
+docker-compose.yml
+
+# Docs
+README.md
+*.md

@@ -1,0 +1,51 @@
+version: '3.8'
+
+services:
+  auralis-tts:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: auralis-tts:latest
+    container_name: auralis-tts
+    ports:
+      - "8000:8000"
+    environment:
+      # Configuração do modelo
+      - MODEL_NAME=AstraMindAI/xttsv2
+      - GPT_MODEL_NAME=AstraMindAI/xtts2-gpt
+      - MAX_CONCURRENCY=8
+      
+      # Cache do Hugging Face
+      - HF_HOME=/models/huggingface
+      
+      # Configuração de download
+      - DOWNLOAD_MODELS=true
+      
+      # RunPod (se usando)
+      - RUNPOD_AI_API_KEY=${RUNPOD_AI_API_KEY}
+      - RUNPOD_POD_ID=${RUNPOD_POD_ID}
+      
+    volumes:
+      # Volume para cache de modelos
+      - ./models:/models
+      
+      # Volume para dados temporários
+      - ./tmp:/tmp
+      
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    
+    restart: unless-stopped
+    
+    # Health check
+    healthcheck:
+      test: ["CMD", "python", "-c", "import requests; requests.get('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s

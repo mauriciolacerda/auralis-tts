@@ -1,0 +1,38 @@
+# Arquivos de build do Docker
+*.pyc
+__pycache__/
+*.egg-info/
+dist/
+build/
+
+# Modelos e cache
+models/
+*.pth
+*.safetensors
+*.bin
+
+# Dados temporários
+tmp/
+temp/
+*.tmp
+
+# Logs
+*.log
+logs/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+.env.local
+
+# Cache do Hugging Face
+.cache/
